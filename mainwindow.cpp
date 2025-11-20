@@ -18,11 +18,11 @@ MainWindow::MainWindow(QWidget *parent)
     textChanged = false;
     on_actionNew_triggered();
 
-    statusLabel.setMaximumWidth(150);
+    statusLabel.setMaximumWidth(180);
     statusLabel.setText("length: " +QString::number(0) + "    lines: " + QString::number(1));
     ui->statusbar->addPermanentWidget(&statusLabel);
 
-    statusCursorLabel.setMaximumWidth(150);
+    statusCursorLabel.setMaximumWidth(180);
     statusCursorLabel.setText("Ln: " +QString::number(0) + "    Col: " + QString::number(1));
     ui->statusbar->addPermanentWidget(&statusCursorLabel);
 
@@ -47,7 +47,10 @@ MainWindow::MainWindow(QWidget *parent)
 
     ui->actionShowStatusBar->setChecked(true);
     ui->actionShowToolbar->setChecked(true);
+    ui->actionShowLineNumber->setChecked(false);
+    // on_actionShowLineNumber_triggered(false);
 
+    connect(ui->actionShowLineNumber, &QAction::triggered, ui->textEdit, &CodeEditor::hideLineNumberArea);
 }
 
 MainWindow::~MainWindow()
@@ -64,14 +67,14 @@ void MainWindow::on_actionAbout_triggered()
 
 void MainWindow::on_actionFind_triggered()
 {
-    SearchDialog dlg;
+    SearchDialog dlg(this, ui->textEdit);
     dlg.exec();
 }
 
 
 void MainWindow::on_actionFileplace_triggered()
 {
-    ReplaceDialog dlg;
+    ReplaceDialog dlg(this, ui->textEdit);
     dlg.exec();
 }
 
@@ -170,6 +173,9 @@ void MainWindow::on_textEdit_textChanged()
         this->setWindowTitle("*" + this->windowTitle());
         textChanged = true;
     }
+    statusLabel.setText("length: " + QString::number(ui->textEdit->toPlainText().length()) +
+                        "    lines: " +
+                        QString::number(ui->textEdit->document()->lineCount()));
 }
 
 bool MainWindow::userEditConfirmed()
@@ -272,7 +278,10 @@ void MainWindow::on_actionFontBackgroundColor_triggered()
 
 void MainWindow::on_actionEditorbackgroundcolor_triggered()
 {
-
+    QColor color = QColorDialog::getColor(Qt::white, this, "选择编辑器背景色");
+    if (color.isValid()) {
+        ui->textEdit->setStyleSheet(QString("QPlainTextEdit {background-color: %1}").arg(color.name()));
+    }
 }
 
 
@@ -324,6 +333,33 @@ void MainWindow::on_actionSelectAll_triggered()
 
 void MainWindow::on_actionExit_triggered()
 {
-    exit(0);
+    if (userEditConfirmed())
+        exit(0);
 }
+
+
+void MainWindow::on_textEdit_cursorPositionChanged()
+{
+    int col = 0;
+    int ln = 0;
+    int flg = -1;
+    int pos = ui->textEdit->textCursor().position();
+    QString text = ui->textEdit->toPlainText();
+
+    for (int i = 0; i < pos; i++) {
+        if (text[i] == '\n') {
+            ln ++;
+            flg = i;
+        }
+    }
+    flg ++;
+    col = pos - flg;
+    statusCursorLabel.setText("Ln: " + QString::number(ln+1) + " Col: " + QString::number(col+1));
+}
+
+
+// void MainWindow::on_actionShowLineNumber_triggered(bool checked)
+// {
+//     ui->textEdit->hideLineNumberArea(!checked);
+// }
 

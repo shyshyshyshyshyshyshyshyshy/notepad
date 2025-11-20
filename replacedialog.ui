@@ -125,7 +125,7 @@
    <item row="0" column="1">
     <layout class="QVBoxLayout" name="verticalLayout">
      <item>
-      <widget class="QPushButton" name="btFindNextText">
+      <widget class="QPushButton" name="btFindNext">
        <property name="text">
         <string>查找下一个(&amp;F)</string>
        </property>
